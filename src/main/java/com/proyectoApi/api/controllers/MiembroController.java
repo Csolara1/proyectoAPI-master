@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.Map;
 
 import java.util.List;
 
@@ -45,5 +46,28 @@ public class MiembroController {
     public ResponseEntity<Void> eliminarMiembro(@PathVariable Long id) {
         miembroService.deleteById(id); 
         return new ResponseEntity<>(HttpStatus.NO_CONTENT); 
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody Map<String, String> credenciales) {
+        String email = credenciales.get("email");
+        String password = credenciales.get("password");
+
+        // Buscamos al miembro por email usando el servicio o repositorio
+        Miembro miembro = miembroService.findByEmail(email);
+
+        if (miembro != null) {
+            // VERIFICACIÓN DE CONTRASEÑA
+            // NOTA: En un entorno real, aquí compararías hashes (BCrypt). 
+            // Por ahora, comparamos el texto plano o el hash almacenado directamente.
+            if (miembro.getContrasenaHash().equals(password)) {
+                // Login Exitoso: Devolvemos el miembro (o un token en el futuro)
+                return new ResponseEntity<>(miembro, HttpStatus.OK);
+            } else {
+                return new ResponseEntity<>("Contraseña incorrecta", HttpStatus.UNAUTHORIZED);
+            }
+        } else {
+            return new ResponseEntity<>("Usuario no encontrado", HttpStatus.NOT_FOUND);
+        }
     }
 }
